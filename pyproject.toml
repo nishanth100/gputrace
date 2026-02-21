@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gputrace"
+version = "0.1.0"
+description = "Kubernetes GPU job diagnostic toolkit"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "GPUTrace Team"}
+]
+dependencies = [
+    "kubernetes>=28.0.0",
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+]
+
+[project.scripts]
+gputrace = "gputrace.cli:main"
+
+[tool.setuptools.packages.find]
+where = [".."]
+include = ["gputrace*"]

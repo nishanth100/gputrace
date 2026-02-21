@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3.12:*)",
+      "Bash(python3:*)",
+      "Bash(/Users/nishanthreddy/Downloads/gputrace/.venv/bin/python -m pip install:*)",
+      "Bash(/Users/nishanthreddy/Downloads/gputrace/.venv/bin/python:*)",
+      "Bash(/Users/nishanthreddy/Downloads/gputrace/.venv/bin/gputrace:*)",
+      "Bash(brew:*)",
+      "Bash(pyenv --version:*)",
+      "Bash(/opt/homebrew/bin/python3.12:*)",
+      "Bash(/Users/nishanthreddy/Downloads/gputrace/.venv/bin/pip install:*)",
+      "Bash(.venv/bin/pytest gputrace/tests/ -v)"
+    ]
+  }
+}

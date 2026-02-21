@@ -1,0 +1,161 @@
+Metadata-Version: 2.4
+Name: gputrace
+Version: 0.1.0
+Summary: Kubernetes GPU job diagnostic toolkit
+Author: GPUTrace Team
+License: Apache-2.0
+Requires-Python: >=3.8
+Description-Content-Type: text/markdown
+Requires-Dist: kubernetes>=28.0.0
+Requires-Dist: fastapi>=0.104.0
+Requires-Dist: uvicorn[standard]>=0.24.0
+Requires-Dist: requests>=2.31.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0.0; extra == "dev"
+
+# GPUTrace
+
+Kubernetes GPU job diagnostic toolkit - explains why GPU pods are pending or failing.
+
+## Features
+
+- **Cluster Summary**: High-level GPU utilization and top blocking reasons
+- **Pod Diagnostics**: Detailed explanations for why specific pods can't schedule
+- **Smart Analysis**: Detects taints, affinity, resource constraints, runtime issues, and more
+- **Production Ready**: Read-only, safe for production clusters
+
+## Quick Start
+
+```bash
+# Clone/navigate to gputrace directory
+cd /path/to/gputrace
+
+# Activate virtual environment
+source .venv/bin/activate
+
+# Set PYTHONPATH (required for imports)
+export PYTHONPATH=/path/to/parent/directory:$PYTHONPATH
+# Example: export PYTHONPATH=/Volumes/workplace/console/src:$PYTHONPATH
+
+# Run commands
+python cli.py summary
+python cli.py explain --all --limit 10
+```
+
+## Installation
+
+### Option 1: Direct Usage (Recommended for Development)
+
+```bash
+# Setup virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+pip install kubernetes
+
+# Set PYTHONPATH
+export PYTHONPATH=$(pwd)/..:$PYTHONPATH
+
+# Run CLI
+python cli.py summary --json
+```
+
+### Option 2: Install as Package (Future)
+
+```bash
+# From parent directory
+cd /path/to/parent
+pip install -e gputrace/
+
+# Then use anywhere
+gputrace summary
+gputrace explain --all
+```
+
+## Usage
+
+### Cluster Summary
+```bash
+# Human-readable summary
+python cli.py summary
+
+# JSON output
+python cli.py summary --json
+```
+
+**Example output:**
+```
+============================================================
+GPU CLUSTER SUMMARY
+============================================================
+Total GPUs:                3912
+GPU Nodes:                 489
+GPUs Requested (Running):  3792
+GPUs Requested (Pending):  1544
+Estimated Available GPUs:  120
+Utilization:               96.9%
+Pending GPU Jobs:          209
+
+TOP BLOCKING REASONS:
+------------------------------------------------------------
+1. SchedulingGated
+   Affected Pods: 195
+   Example: default/my-training-job-abc
+```
+
+### Explain Pending Pods
+```bash
+# Explain first pending GPU pod
+python cli.py explain
+
+# Explain specific pod
+python cli.py explain -n default -p my-pod-name
+
+# Explain all pending GPU pods
+python cli.py explain --all
+
+# JSON Lines format (one pod per line)
+python cli.py explain --all --jsonl
+
+# Limit analysis to first 50 pods
+python cli.py explain --all --limit 50
+
+# Combine flags
+python cli.py explain --all --jsonl --limit 10
+```
+
+## Requirements
+
+- Python 3.8+
+- kubernetes Python client
+- Access to Kubernetes cluster (kubeconfig or in-cluster)
+
+## Architecture
+
+- `core.py` - Core diagnostic logic and explanation engine
+- `summary.py` - Cluster-wide GPU state analysis
+- `cli.py` - Command-line interface
+- `__init__.py` - Package exports for library use
+
+## Library Usage
+
+```python
+from gputrace import get_cluster_summary, explain_pod
+from kubernetes import client
+
+v1 = client.CoreV1Api()
+
+# Get cluster summary
+summary = get_cluster_summary(v1)
+print(f"Total GPUs: {summary['total_gpus']}")
+print(f"Utilization: {summary['utilization_percent']}%")
+
+# Explain a specific pod
+pod = v1.read_namespaced_pod(name="my-pod", namespace="default")
+explanations = explain_pod(v1, pod, gpu_request=8, gpu_nodes=[])
+for exp in explanations:
+    print(f"{exp['reason']}: {exp['recommendation']}")
+```
+
+## License
+
+Apache 2.0

@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+gputrace.egg-info/PKG-INFO
+gputrace.egg-info/SOURCES.txt
+gputrace.egg-info/dependency_links.txt
+gputrace.egg-info/entry_points.txt
+gputrace.egg-info/requires.txt
+gputrace.egg-info/top_level.txt
